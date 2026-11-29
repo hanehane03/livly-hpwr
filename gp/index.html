@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#28634c">
+  <meta name="description" content="ガチャの終了日までにGPは足りる？毎日の収入、ボロドウ、G.L.L.、支出予定から貯金を予測する非公式ツール。">
+  <title>GP貯金シミュレーター｜リヴリー便利ツール</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./model.js"></script>
+  <script defer src="./storage.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="../pwa.js"></script>
+</head>
+<body class="gp-page">
+<main class="wrap">
+  <header class="page-header">
+    <a class="brand home-brand" href="../index.html"><img src="../icon.svg" width="40" height="40" alt=""><span>LIVLY FAN TOOLS<b>毎日のお世話に、ちょっと便利。</b></span></a>
+    <nav class="tool-nav" aria-label="便利ツール"><a href="../index.html">HPwr調整</a><a href="./" aria-current="page">GP貯金</a></nav>
+    <p class="unofficial-badge">個人制作・非公式ファンツール</p>
+    <p class="eyebrow">ほしいものまで、あとどのくらい？</p>
+    <h1>GPを貯める予定を、<br>見えるかたちに。</h1>
+    <p class="intro">ガチャの終了日までに、GPは足りる？<br>毎日のペースと、まとまった報酬から予測します。</p>
+    <div class="rules"><span>端末内に自動保存</span><span>登録不要</span><span>オフライン対応</span></div>
+  </header>
+  <p class="notice" id="restore-notice" role="status" hidden></p>
+  <p class="notice warning" id="date-notice" role="status" hidden></p>
+  <div class="mode-control" role="group" aria-label="設定の表示"><button type="button" id="simple-mode" aria-pressed="true">かんたん</button><button type="button" id="detail-mode" aria-pressed="false">くわしく</button></div>
+  <form id="gp-form" novalidate>
+    <section class="panel">
+      <div class="section-heading"><span class="step">01</span><h2>いまのGPと、目標</h2></div>
+      <label for="currentGP">現在の所持GP</label>
+      <div class="money-field"><input id="currentGP" data-path="currentGP" type="number" min="0" max="1000000000" inputmode="numeric" step="1" required><span>GP</span></div>
+      <p class="hint">ゲーム内で確認した残高。受取済みの報酬は加算しません。</p>
+      <div class="field-grid">
+        <div><label for="startDate">計算開始日</label><input id="startDate" data-path="startDate" type="date" required></div>
+        <div><label for="targetDate">目標日</label><input id="targetDate" data-path="targetDate" type="date" required></div>
+      </div>
+      <div class="field-grid expert" hidden>
+        <div><label for="startTime">残高を確認した時刻</label><input id="startTime" data-path="startTime" type="time" required></div>
+        <div><label for="targetTime">目標日の締切時刻</label><input id="targetTime" data-path="targetTime" type="time" required></div>
+      </div>
+      <p class="hint" id="period-caption"></p>
+      <button type="button" class="text-button" id="today">開始日時を今に合わせる</button>
+      <label for="goalGP">目標GP <span class="optional">任意</span></label>
+      <input id="goalGP" data-path="goalGP" type="number" min="0" max="1000000000" inputmode="numeric" step="1" placeholder="例：10,000">
+      <label class="check-line"><input type="checkbox" id="today-claimed"><span>開始日の毎日のGPは、すべて受取済み</span></label>
+      <p class="hint">ラボ・水やり・フレンド・ログインの当日分です。一部だけ受取済みなら「くわしく」で個別に指定できます。G.L.L.・ボロドウ・臨時収入は別に設定します。</p>
+    </section>
+    <p id="input-error" class="notice warning" role="alert" hidden></p>
+    <section id="results" class="panel result-panel" aria-labelledby="result-heading">
+      <div class="result-top"><h2 id="result-heading">目標日の所持GP予測</h2><span class="forecast-tag">予測</span></div>
+      <p class="result-date" id="result-date"></p>
+      <p class="gp-total"><strong id="final-balance">0</strong><span>GP</span></p>
+      <p class="goal-message" id="goal-message"></p>
+      <p class="hint" id="included-summary"></p>
+      <div class="metrics"><div><span>総獲得</span><strong id="total-income"></strong></div><div><span>総消費</span><strong id="total-expense"></strong></div><div><span>1日平均の獲得</span><strong id="average-income"></strong></div></div>
+      <p class="hint">平均は総獲得GP ÷ 開始日・目標日を含む日数（受取済みの日も含む）。</p>
+      <div class="gacha-box"><label for="gachaPrice">ガチャ1回の単価（GP）</label><input id="gachaPrice" data-path="gachaPrice" type="number" min="1" max="1000000" inputmode="numeric" step="1"><p><strong id="gacha-pulls"></strong> 回分 <span id="gacha-available"></span></p></div>
+      <p class="hint">予定した支出をすべて引いた残高で計算。有償・無償GPの区別やガチャ個別の条件は含みません。</p>
+      <div id="warnings" role="status"></div>
+      <a class="result-link" href="#chart-panel">貯まり方のグラフを見る ↓</a>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><span class="step">02</span><h2>毎日のGP</h2></div>
+      <p class="section-intro">続けられそうなペースを選びましょう。<br>表示額は獲得を保証するものではありません。</p>
+      <div class="source-block">
+        <label class="check-line"><input data-path="lab.enabled" type="checkbox"><span>日雇いラボワーク</span><span class="pill">予測</span></label>
+        <div data-enabled="lab"><label for="lab-preset" class="sr-only">ラボワークの予測ペース</label><select id="lab-preset" data-path="lab.preset"><option value="none">やらない：0GP / 日</option><option value="low">控えめ：110GP / 日</option><option value="standard">標準：120GP / 日</option><option value="high">多め：140GP / 日</option><option value="custom">カスタム</option></select><label class="custom-field" data-show="lab.preset:custom">1日の予測GP<input data-path="lab.custom" type="number" min="0" max="1000000" inputmode="numeric"></label><p class="hint">全達成100GP＋個別報酬を見込む暫定値。標準120GPは実測平均ではありません。ddだけの課題もあります。</p></div>
+        <label class="check-line expert" hidden><input data-path="lab.claimedToday" type="checkbox"><span>開始日のラボ分は受取済み</span></label>
+      </div>
+      <div class="source-block">
+        <label class="check-line"><input data-path="water.enabled" type="checkbox"><span>水やり・収穫</span><span class="pill">予測</span></label>
+        <div data-enabled="water"><label for="water-preset" class="sr-only">水やり・収穫の予測ペース</label><select id="water-preset" data-path="water.preset"><option value="none">やらない：0GP / 日</option><option value="low">少なめ：50GP / 日</option><option value="normal">普通：100GP / 日</option><option value="high">多め：150GP / 日</option><option value="near">上限付近の目安：200GP / 日</option><option value="custom">カスタム</option></select><label class="custom-field" data-show="water.preset:custom">1日の予測GP<input data-path="water.custom" type="number" min="0" max="1000000" inputmode="numeric"></label><p class="hint">200GPは確定した上限ではありません。200GPを超えるプレイヤーの記録もあり、カスタム入力できます。</p></div>
+        <label class="check-line expert" hidden><input data-path="water.claimedToday" type="checkbox"><span>開始日の水やり・収穫分は獲得済み</span></label>
+      </div>
+      <div class="source-block">
+        <label class="check-line"><input data-path="friend.enabled" type="checkbox"><span>フレンドからのGP</span></label>
+        <div data-enabled="friend"><label class="expert" hidden>入力方法<select data-path="friend.mode"><option value="simple">簡易：平均GPを入力</option><option value="detail">詳細：実際の送信者数</option></select></label><label data-show="friend.mode:simple">1日あたりの平均受取GP<input data-path="friend.average" type="number" min="0" max="1000000" inputmode="numeric"></label><div data-show="friend.mode:detail"><div class="three-grid"><label>3GPの人数<input data-path="friend.gold" type="number" min="0" max="1000000" inputmode="numeric"></label><label>2GPの人数<input data-path="friend.silver" type="number" min="0" max="1000000" inputmode="numeric"></label><label>1GPの人数<input data-path="friend.bronze" type="number" min="0" max="1000000" inputmode="numeric"></label></div><p class="hint">登録人数や画面のランクではなく、実際にそのGPを毎日送ってくれる人数。</p></div><p class="hint">毎日受け取る前提。200人/日・ストック500GP・期限14日という攻略情報は現行の公式確認ができず、上限処理はしません。ストック500GPを日額上限として扱いません。</p></div>
+        <label class="check-line expert" hidden><input data-path="friend.claimedToday" type="checkbox"><span>開始日のフレンド分は受取済み</span></label>
+      </div>
+      <div class="source-block">
+        <label class="check-line"><input data-path="login.enabled" type="checkbox"><span>ログインボーナス</span><span class="pill">暫定表</span></label>
+        <div data-enabled="login"><label class="expert" hidden>計算方法<select data-path="login.mode"><option value="average">簡易：1日の平均</option><option value="detail">詳細：10日周期</option></select></label><label data-show="login.mode:average">1日あたりの平均GP<input data-path="login.average" type="number" min="0" max="1000000" inputmode="numeric"></label><div data-show="login.mode:detail"><label>開始日は何日目？<input data-path="login.day" type="number" min="1" max="10" inputmode="numeric"></label><div id="login-rewards" class="reward-grid"></div><p class="hint" id="login-cycle-total"></p></div><p class="hint">旧記録の10日170GP（平均17GP）を初期値にしています。最新の公式表は未確認。平均・各日のGPを変更してください。未ログイン日や特別ログイン報酬は自動反映しません。</p></div>
+        <label class="check-line expert" hidden><input data-path="login.claimedToday" type="checkbox"><span>開始日のログイン分は受取済み</span></label>
+      </div>
+      <label class="expert" hidden>毎日の受取予定時刻（日本時間）<input data-path="dailyTime" type="time"></label>
+      <p class="hint" id="daily-caption"></p>
+      <details class="expert" hidden><summary>開始日に一部だけ獲得済みの場合</summary><p class="hint">開始日だけの「これから獲得するGP」を入力できます。空欄は通常の日額。「受取済み」がオンの収入は0GPです。翌日以降の日額は変わりません。</p><div id="today-overrides" class="field-grid"></div></details>
+    </section>
+    <details class="panel settings-details" id="monthly-settings">
+      <summary>まとまった報酬 <span>ボロドウ / G.L.L.</span></summary>
+      <div class="source-block">
+        <label class="check-line"><input data-path="borodou.enabled" type="checkbox"><span>ボロドウのナゾカードを含める</span></label>
+        <p class="hint">毎月16日17:00（日本時間）に更新。毎回ナゾ解きをクリアし、プレゼントから受け取る予測です。将来も同じ周期・報酬が続く前提。</p>
+        <div data-enabled="borodou"><label class="check-line"><input data-path="borodou.currentReceived" type="checkbox"><span id="borodou-cycle-label">現在開催分は受取済み</span></label><div data-show="borodou.currentReceived:false"><label>現在開催分の受取予定日<input data-path="borodou.claimDate" type="date"></label><label>受取予定時刻<input data-path="borodou.claimTime" type="time"></label></div><div class="expert" hidden><label>1開催の予測GP（最大2,000）<input data-path="borodou.reward" type="number" min="0" max="2000" inputmode="numeric"></label><label>将来分を開催何日後に受け取る？<input data-path="borodou.delayDays" type="number" min="0" max="27" inputmode="numeric"></label><p class="hint">0日なら開催当日17時にクリア・受取できる仮定。遅らせる場合も17時に計上します。</p></div></div>
+      </div>
+      <div class="source-block">
+        <label class="check-line"><input data-path="gll.enabled" type="checkbox"><span>G.L.L.会員のラボワークを含める</span></label>
+        <div data-enabled="gll" id="gll-settings">
+          <label>次回の契約更新日<input data-path="gll.nextRenewal" type="date"></label>
+          <label>現在の契約で未獲得のGP<input data-path="gll.remainingGP" type="number" min="0" max="2000" inputmode="numeric"></label>
+          <p class="hint">現在の所持GPに含まれない分だけを入力してください。</p>
+          <label>更新後の1契約あたりの獲得予定GP<input data-path="gll.futureGP" type="number" min="0" max="2000" inputmode="numeric"></label>
+          <p class="hint">初期値2,000GP、1契約の上限も2,000GP。会員継続・条件達成を仮定します。</p>
+          <p class="notice" data-show="gll.customSchedule:false">標準の予測：現在の未獲得分は明日から更新日前日までに分散します。残りが10日未満なら10日で割ったうち期間内の分だけを見込み、全額は加算しません。更新後のGPは更新翌日から次の更新日前日までに均等配分します。獲得日が不明なための予測で、当日・更新直後の一括加算はしません。</p>
+          <p class="hint" data-show="gll.customSchedule:false">受取は毎日、設定した受取予定時刻（初期20:00・日本時間）を仮定。更新日は入力した日にちを毎月繰り返し、存在しない月は末日とします。入力日が月末なら、以後も月末更新と仮定します。実際の獲得日・契約履歴とは異なる場合があります。</p>
+          <p class="notice" data-show="gll.customSchedule:true" hidden>詳細設定による予測を使用中です。下の設定から獲得日を見積もるため、標準の予測より早く計上される場合があります。</p>
+          <details id="gll-details" class="gll-details">
+            <summary>詳細設定 <span class="optional">任意</span></summary>
+            <label class="check-line"><input data-path="gll.customSchedule" type="checkbox"><span>獲得ペースを個別に設定する</span></label>
+            <p class="hint">実際の進捗が分かる場合だけオンにしてください。以前保存した細かい設定も、オンにした場合のみ計算に使います。</p>
+            <div data-show="gll.customSchedule:true" hidden>
+              <label>現在分をあと何日のお世話で獲得する？<input data-path="gll.remainingDays" type="number" min="1" max="31" inputmode="numeric"></label>
+              <label class="check-line"><input data-path="gll.claimedToday" type="checkbox"><span>現在分の獲得は明日から見込む</span></label>
+              <label>更新後の円蓋庭園：1日あたりの採取数<input data-path="gll.gardenPerDay" type="number" min="0" max="20" inputmode="numeric"></label>
+              <div class="field-grid"><label>契約更新時刻<input data-path="gll.renewalTime" type="time"></label><label>毎月の更新基準日<input data-path="gll.anchorDay" type="number" min="1" max="31" inputmode="numeric"></label></div>
+              <p class="hint">現在分は指定した達成日数で均等配分し、契約更新前だけ加算。更新後は毎日訪問・初日に優待受取を仮定し、訪問1,300GP・採取600GP・優待100GPの節目で加算します。採取数によっては獲得予定GPに届きません。全額の達成には最短10日を見込みます。</p>
+              <p class="hint">更新基準日31日なら、2月は末日・3月は31日。実際の契約履歴に合わせて調整してください。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </details>
+    <details class="panel settings-details" id="oneoff-settings">
+      <summary>臨時収入・使う予定 <span>イベント / ガチャなど</span></summary>
+      <h3>臨時収入</h3><p class="hint">GPだけを入力。購入によるGPもここで手動登録できます。</p><div id="incomes-list"></div><button type="button" id="add-income">＋ 収入を追加</button>
+      <h3 class="spending-heading">使う予定</h3><div id="expenses-list"></div><button type="button" id="add-expense">＋ 支出を追加</button>
+      <p class="hint">受取済み・支払済みにした予定は、現在の所持GPに反映済みとして加算・減算しません。同じ時刻は収入→支出の順に計算します。</p>
+    </details>
+  </form>
+  <section id="chart-panel" class="panel" aria-labelledby="chart-heading">
+    <div class="section-heading"><span class="step">03</span><h2 id="chart-heading">GPの貯まり方</h2></div>
+    <p id="chart-summary" class="section-intro"></p>
+    <svg id="balance-chart" viewBox="0 0 600 280" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">日別GP残高の予測グラフ</title><desc id="chart-desc"></desc></svg>
+    <p class="hint">線は各日の最終残高（初日は開始時点も表示）。途中の不足も別途警告します。</p>
+    <h3>獲得GPの内訳</h3><dl id="breakdown" class="breakdown"></dl>
+    <details><summary>まとまった報酬・支出の日程</summary><div id="reward-schedule" class="table-scroll"></div></details>
+    <details><summary>日別の明細</summary><div id="daily-ledger" class="table-scroll"></div><button id="more-days" type="button" hidden>続きを表示</button></details>
+  </section>
+  <details class="panel settings-details" id="assumptions">
+    <summary>予測の前提・情報源</summary>
+    <p>GPが予定どおり獲得できる前提のシミュレーションです。ゲームには接続せず、開催変更・未達成・受取忘れを自動検知できません。目標日は初期設定で23:59。「くわしく」で締切時刻も変更できます。</p>
+    <p>日付と時刻はすべて日本時間。毎日の収入は指定時刻にまとめて計上します。開始日で未受取かつ予定時刻を過ぎている場合は開始時点での受取を想定します。締切前に受け取れない報酬は加算しません。</p>
+    <p>所持GPがマイナスになる場合は、予算不足を示す試算です。ゲーム内で残高不足の支払いができることを意味しません。目標への到達日は開始から最大3,660日まで同じ条件で延長して調べ、後の支出で目標を下回る場合もあります。</p>
+    <p>個別ラボ報酬の「木の実6個」は攻略情報に30GPと60GPの相違があります。抽選確率も不明のため個別報酬の積み上げはせず、変更可能な日額で予測します。200GP/日の水やりや10日170GPのログイン表は確定した現行仕様ではありません。</p>
+    <p id="checked-on"></p><ul id="sources" class="source-links"></ul>
+  </details>
+  <section class="panel" aria-labelledby="save-heading"><h2 id="save-heading">この端末で使う</h2><p id="save-status" role="status"></p><p>入力はこのブラウザのLocalStorageに保存します。会員登録・ゲームへのログインは不要。入力内容をサーバーへ送信する機能はありません。ブラウザのデータ削除で設定は消えます。</p><button type="button" id="reset-settings">GPの保存設定をリセット</button><p id="offline-status" role="status">オフラインの準備中です。</p><button type="button" id="install" hidden>ホーム画面に追加</button><div id="update-box" hidden><p>新しい版があります。入力は保存済みです。</p><button type="button" id="update">更新を適用</button></div><p class="hint">iPhone：Safariの共有 → ホーム画面に追加。Android：Chromeのメニュー → アプリをインストール。初回のオンライン読込後にオフラインで使えます。起動後に「GP貯金」を選択してください。</p></section>
+  <footer class="gp-footer"><p>本ツールは個人制作の非公式ファンツールです。<br>リヴリーアイランドの運営・関連企業とは関係ありません。<br>公式ロゴ・公式キャラクター画像は使用していません。</p><a href="../index.html">HPwr調整ツールへ</a></footer>
+  <noscript><p class="notice warning">計算にはJavaScriptを有効にしてください。</p></noscript>
+</main>
+</body>
+</html>

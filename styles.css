@@ -1,4 +1,5 @@
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;color:#243e34;background:#f5f6f0;font-synthesis:none;font-variant-numeric:tabular-nums;line-height:1.6;color-scheme:light}
+.tool-nav{display:flex;gap:6px;margin:22px 0 0;padding:5px;border:1px solid #d9e2d4;border-radius:14px;background:#edf1e8}.tool-nav a{display:flex;align-items:center;justify-content:center;flex:1;min-height:44px;color:#4b6655;font-size:14px;font-weight:700;text-decoration:none;border-radius:9px}.tool-nav [aria-current=page]{color:#fff;background:#28634c}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;padding:24px 16px max(32px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 95% 0,#e3eddf,transparent 42%)}

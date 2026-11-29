@@ -10,6 +10,8 @@ const publicFiles = [
   'index.html', 'styles.css', 'calculator.js', 'app.js', 'sw.js',
   'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'pwa.js', 'gp/index.html', 'gp/styles.css', 'gp/config.js',
+  'gp/model.js', 'gp/storage.js', 'gp/app.js',
 ];
 
 function build() {

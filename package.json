@@ -2,7 +2,7 @@
   "name": "livly-hpwr-planner",
   "version": "2.0.0",
   "private": true,
-  "description": "リヴリーの24時のHPwrを調整する、依存パッケージ不要のPWA",
+  "description": "リヴリーのHPwr調整とGP貯金予測に使う、依存パッケージ不要の非公式PWA",
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.cjs",

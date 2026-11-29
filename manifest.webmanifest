@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "リヴリー HPwrぴったり調整",
-  "short_name": "HPwr調整",
-  "description": "24時にHPwr480を目指す水やり計算",
+  "name": "リヴリー便利ツール（非公式）",
+  "short_name": "リヴリー便利",
+  "description": "HPwrの水やり調整と、GP貯金の予測をする非公式ファンツール",
   "lang": "ja",
   "start_url": "./index.html",
   "scope": "./",

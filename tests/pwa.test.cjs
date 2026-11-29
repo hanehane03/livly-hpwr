@@ -55,7 +55,7 @@ test('PWAの起動ファイルをすべてキャッシュし、公開ファイ�
   const worker = workerHarness();
   await worker.lifecycle('install');
   for (const file of worker.precached) assert.ok(fs.existsSync(path.resolve(root, file)), file);
-  for (const file of ['./index.html', './app.js', './styles.css', './calculator.js']) assert.ok(worker.precached.includes(file));
+  for (const file of ['./index.html', './app.js', './styles.css', './calculator.js', './gp/', './gp/index.html', './gp/model.js', './gp/storage.js', './gp/config.js', './gp/app.js', './gp/styles.css', './pwa.js']) assert.ok(worker.precached.includes(file));
   assert.equal(worker.skipped, false, '更新は入力中に自動適用しない');
 });
 
@@ -78,6 +78,18 @@ test('キャッシュがなければネットワークにフォールバック',
   worker.cache.match = async () => undefined;
   assert.equal(await worker.get(`${worker.scope}app.js`), 'network response');
   assert.equal(worker.fetched.length, 1);
+});
+
+test('サブパスのGP画面と全実行ファイルを同じPWAからオフライン配信', async () => {
+  const worker = workerHarness();
+  for (const asset of ['gp/', 'gp/index.html', 'gp/model.js', 'gp/storage.js', 'gp/config.js', 'gp/app.js', 'gp/styles.css', 'pwa.js']) assert.equal(await worker.get(`${worker.scope}${asset}?check=1`), 'cached app asset');
+  assert.equal(worker.fetched.length, 0);
+});
+
+test('グラフへのアンカーやクエリを含むGPのURLもオフライン配信', async () => {
+  const worker = workerHarness();
+  assert.equal(await worker.get(`${worker.scope}gp/?from=home#chart-panel`), 'cached app asset');
+  assert.deepEqual(worker.requested, [`${worker.scope}gp/`]);
 });
 
 test('別アプリ・外部サイト・未知のパス・POSTを横取りしない', async () => {

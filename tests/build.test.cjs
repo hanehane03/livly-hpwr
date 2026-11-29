@@ -19,7 +19,20 @@ test('公開物にアプリの実行ファイルだけを含め、以前の余�
     '.nojekyll', 'app.js', 'calculator.js', 'icon.svg',
     'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
     'index.html', 'manifest.webmanifest', 'styles.css', 'sw.js',
+    'pwa.js', 'gp/index.html', 'gp/styles.css', 'gp/config.js',
+    'gp/model.js', 'gp/storage.js', 'gp/app.js',
   ].sort());
+});
+
+test('GP画面のローカル参照がPages配下の実ファイルへ解決される', () => {
+  const base = 'https://example.github.io/livly-hpwr/', html = fs.readFileSync(path.join(__dirname, '../gp/index.html'), 'utf8');
+  for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (match[1].startsWith('#')) continue;
+    const url = new URL(match[1], `${base}gp/`);
+    assert.ok(url.href.startsWith(base));
+    const relative = url.pathname.slice('/livly-hpwr/'.length);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', relative || 'index.html')), relative);
+  }
 });
 
 test('Manifestの起動URL・スコープ・アイコンがPagesのサブパス内に解決される', () => {
