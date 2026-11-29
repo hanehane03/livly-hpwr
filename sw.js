@@ -2,7 +2,7 @@
 
 // Keep both cache lookup and cleanup inside this app's registration scope.
 // Bump VERSION whenever a precached file changes.
-const VERSION = 'v11';
+const VERSION = 'v13';
 const CACHE_PREFIX = `livly-hpwr:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ASSETS = [
@@ -10,6 +10,7 @@ const ASSETS = [
   './manifest.webmanifest', './icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png',
   './pwa.js', './gp/', './gp/index.html', './gp/styles.css',
+  './tool-shell.js',
   './gp/config.js', './gp/model.js', './gp/storage.js', './gp/app.js',
 ];
 const ASSET_URLS = new Set(ASSETS.map(asset => new URL(asset, self.registration.scope).href));

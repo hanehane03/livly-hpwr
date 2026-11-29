@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./styles.css">
+  <script defer src="../tool-shell.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./model.js"></script>
   <script defer src="./storage.js"></script>
@@ -21,15 +22,12 @@
 </head>
 <body class="gp-page">
 <main class="wrap">
-  <header class="page-header">
-    <a class="brand home-brand" href="../index.html"><img src="../icon.svg" width="40" height="40" alt=""><span>LIVLY FAN TOOLS<b>毎日のお世話に、ちょっと便利。</b></span></a>
-    <nav class="tool-nav" aria-label="便利ツール"><a href="../index.html">HPwr調整</a><a href="./" aria-current="page">GP貯金</a></nav>
-    <p class="unofficial-badge">個人制作・非公式ファンツール</p>
-    <p class="eyebrow">ほしいものまで、あとどのくらい？</p>
+  <livly-tool-header active-tool="gp"></livly-tool-header>
+  <section class="tool-intro" aria-label="GP貯金について">
     <h1>GPを貯める予定を、<br>見えるかたちに。</h1>
     <p class="intro">ガチャの終了日までに、GPは足りる？<br>毎日のペースと、まとまった報酬から予測します。</p>
     <div class="rules"><span>端末内に自動保存</span><span>登録不要</span><span>オフライン対応</span></div>
-  </header>
+  </section>
   <p class="notice" id="restore-notice" role="status" hidden></p>
   <p class="notice warning" id="date-notice" role="status" hidden></p>
   <div class="mode-control" role="group" aria-label="設定の表示"><button type="button" id="simple-mode" aria-pressed="true">かんたん</button><button type="button" id="detail-mode" aria-pressed="false">くわしく</button></div>

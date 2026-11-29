@@ -11,21 +11,19 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
+  <script defer src="./tool-shell.js"></script>
   <script defer src="./calculator.js"></script>
   <script defer src="./app.js"></script>
   <title>リヴリー HPwr調整</title>
 </head>
 <body>
   <main class="wrap">
-    <header class="page-header">
-      <div class="brand"><img src="./icon.svg" alt="" width="40" height="40"><span>LIVLY <b>HPwr planner</b></span></div>
-      <nav class="tool-nav" aria-label="便利ツール"><a href="./index.html" aria-current="page">HPwr調整</a><a href="./gp/">GP貯金</a></nav>
-      <p class="unofficial-badge">個人制作・非公式ツール</p>
-      <p class="eyebrow">今日の回復を、上手に使おう。</p>
+    <livly-tool-header active-tool="hpwr"></livly-tool-header>
+    <section class="tool-intro" aria-label="HPwr調整について">
       <h1>24時に、HPwr 480。</h1>
       <p class="intro">満タンで一日を終えるための<br>水やり回数を計算します。</p>
       <div class="rules" aria-label="計算条件"><span>上限 <b>480</b></span><span>1分で <b>＋1</b></span><span>水やり <b>−10</b></span></div>
-    </header>
+    </section>
     <p id="day-warning" class="notice warning" role="status" hidden>日付が変わりました。ゲーム内のHPwrを確認し、「今の時刻に更新」を押してください。</p>
 
     <form id="planner" class="panel" novalidate>

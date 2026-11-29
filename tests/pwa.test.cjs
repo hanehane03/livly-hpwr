@@ -55,7 +55,7 @@ test('PWAの起動ファイルをすべてキャッシュし、公開ファイ�
   const worker = workerHarness();
   await worker.lifecycle('install');
   for (const file of worker.precached) assert.ok(fs.existsSync(path.resolve(root, file)), file);
-  for (const file of ['./index.html', './app.js', './styles.css', './calculator.js', './gp/', './gp/index.html', './gp/model.js', './gp/storage.js', './gp/config.js', './gp/app.js', './gp/styles.css', './pwa.js']) assert.ok(worker.precached.includes(file));
+  for (const file of ['./index.html', './app.js', './styles.css', './calculator.js', './gp/', './gp/index.html', './gp/model.js', './gp/storage.js', './gp/config.js', './gp/app.js', './gp/styles.css', './pwa.js', './tool-shell.js']) assert.ok(worker.precached.includes(file));
   assert.equal(worker.skipped, false, '更新は入力中に自動適用しない');
 });
 

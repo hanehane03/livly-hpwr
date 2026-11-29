@@ -20,6 +20,7 @@ test('公開物にアプリの実行ファイルだけを含め、以前の余�
     'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
     'index.html', 'manifest.webmanifest', 'styles.css', 'sw.js',
     'pwa.js', 'gp/index.html', 'gp/styles.css', 'gp/config.js',
+    'tool-shell.js',
     'gp/model.js', 'gp/storage.js', 'gp/app.js',
   ].sort());
 });

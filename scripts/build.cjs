@@ -11,6 +11,7 @@ const publicFiles = [
   'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'pwa.js', 'gp/index.html', 'gp/styles.css', 'gp/config.js',
+  'tool-shell.js',
   'gp/model.js', 'gp/storage.js', 'gp/app.js',
 ];
 
