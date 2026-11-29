@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..');
 function workerHarness() {
   const scope = 'https://example.test/tools/hpwr/';
   const prefix = `livly-hpwr:${scope}:`;
-  const current = `${prefix}v2`;
+  const version = fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
+  const current = `${prefix}${version}`;
   const handlers = {};
   const deleted = [];
   const requested = [];

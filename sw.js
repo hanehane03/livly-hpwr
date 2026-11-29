@@ -2,7 +2,7 @@
 
 // Keep both cache lookup and cleanup inside this app's registration scope.
 // Bump VERSION whenever a precached file changes.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE_PREFIX = `livly-hpwr:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const ASSETS = [
